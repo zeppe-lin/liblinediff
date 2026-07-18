@@ -108,18 +108,5 @@ line_view document::line(std::size_t index) const
   };
 }
 
-bool same_line(const document& lhs, std::size_t lhs_index,
-               const document& rhs, std::size_t rhs_index) noexcept
-{
-  if (lhs_index >= lhs.lines_.size() || rhs_index >= rhs.lines_.size())
-    return false;
-
-  const document::line_index& left = lhs.lines_[lhs_index];
-  const document::line_index& right = rhs.lines_[rhs_index];
-  return left.terminated == right.terminated &&
-         left.hash == right.hash &&
-         std::string_view(lhs.bytes_).substr(left.begin, left.size) ==
-             std::string_view(rhs.bytes_).substr(right.begin, right.size);
-}
 
 } // namespace linediff

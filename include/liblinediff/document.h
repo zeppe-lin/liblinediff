@@ -13,6 +13,10 @@
 
 namespace linediff {
 
+namespace detail {
+struct document_access;
+}
+
 /** Resource limits applied while parsing and comparing documents. */
 struct limits {
   /** Maximum size of either input document in bytes. */
@@ -95,8 +99,7 @@ private:
   std::string bytes_;
   std::vector<line_index> lines_;
 
-  friend bool same_line(const document&, std::size_t,
-                        const document&, std::size_t) noexcept;
+  friend struct detail::document_access;
 };
 
 } // namespace linediff
