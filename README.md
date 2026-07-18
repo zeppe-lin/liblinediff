@@ -57,7 +57,7 @@ Requirements
 Build-time requirements:
 
 * a C++17 compiler;
-* Meson 1.2.0 or later;
+* Meson 1.6.0 or later;
 * Ninja; and
 * pkg-config.
 

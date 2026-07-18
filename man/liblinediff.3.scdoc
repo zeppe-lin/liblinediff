@@ -36,9 +36,9 @@ returned by the result remain valid for the lifetime of that result.
 
 The _limits_ structure bounds:
 
-* the number of bytes in either input;
-* the number of logical lines in either input; and
-* the memory retained for Myers backtracking.
+- the number of bytes in either input;
+- the number of logical lines in either input; and
+- the memory retained for Myers backtracking.
 
 A limit violation throws *linediff::limit_error*.
 
@@ -88,4 +88,4 @@ _/usr/lib/pkgconfig/liblinediff.pc_
 
 *diff*(1), *patch*(1)
 
-; vim: ft=scdoc cc=72 tw=70
+; vim: ft=scdoc
