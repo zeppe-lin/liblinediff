@@ -22,6 +22,11 @@ Conflict rendering represents every changed region with both sides, including
 an empty side for a pure insertion or deletion.  It does not select a winner or
 claim three-way merge semantics.
 
+Testing includes exact output cases, randomized shortest-path verification
+against an independent LCS oracle, and generated unified diffs applied by
+`patch(1)`.  The interoperability test is enabled automatically when
+`patch(1)` is available.
+
 Building
 --------
 
@@ -43,6 +48,10 @@ meson test -C build-static --print-errorlogs
 
 The project intentionally rejects `default_library=both`.  Shared and static
 artifacts are separate builds.
+
+Tests may be disabled with `-Dtests=disabled`.  Interoperability tests may be
+required or disabled explicitly with `-Dinterop_tests=enabled` or
+`-Dinterop_tests=disabled`.
 
 License
 -------

@@ -76,6 +76,33 @@ if get_option('tests').allowed()
     suite: ['liblinediff', 'render'],
   )
 
+
+  render_helper = executable(
+    'render-helper',
+    'render_helper.cpp',
+    dependencies: liblinediff_dep,
+  )
+
+  patch_program = find_program(
+    'patch',
+    required: get_option('interop_tests'),
+  )
+  if patch_program.found()
+    python = import('python').find_installation('python3')
+    test(
+      'apply generated unified diffs with patch',
+      python,
+      args: [
+        meson.current_source_dir() / 'unified_patch_test.py',
+        render_helper,
+        patch_program,
+      ],
+      env: test_environment,
+      suite: ['liblinediff', 'render', 'interop'],
+      timeout: 120,
+    )
+  endif
+
   umbrella_header_test = executable(
     'umbrella-header-test',
     'umbrella_header_test.cpp',
