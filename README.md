@@ -22,10 +22,10 @@ Conflict rendering represents every changed region with both sides, including
 an empty side for a pure insertion or deletion.  It does not select a winner or
 claim three-way merge semantics.
 
-Testing includes exact output cases, randomized shortest-path verification
-against an independent LCS oracle, and generated unified diffs applied by
-`patch(1)`.  The interoperability test is enabled automatically when
-`patch(1)` is available.
+The test suite checks exact model and renderer behavior, parsing and trace
+limits, every small document pair over a fixed line alphabet, 20,000 randomized
+comparisons against an independent LCS oracle, public-header self-containment,
+and 1,000 generated unified diffs applied by `patch(1)`.
 
 Building
 --------

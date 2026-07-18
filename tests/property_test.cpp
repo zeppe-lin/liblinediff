@@ -115,6 +115,32 @@ void verify_script(const linediff::comparison& value)
   TEST_CHECK_EQ(old_index, value.old_document().line_count());
   TEST_CHECK_EQ(new_index, value.new_document().line_count());
   TEST_CHECK_EQ(linediff::apply(value), value.new_document().bytes());
+
+  std::size_t change_index = 0;
+  std::size_t position = 0;
+  while (position < value.edits().size()) {
+    if (value.edits()[position].kind == linediff::edit_kind::equal) {
+      ++position;
+      continue;
+    }
+    TEST_CHECK(change_index < value.changes().size());
+    const linediff::change& change = value.changes()[change_index++];
+    TEST_CHECK_EQ(change.old_begin, value.edits()[position].old_index);
+    TEST_CHECK_EQ(change.new_begin, value.edits()[position].new_index);
+    std::size_t old_count = 0;
+    std::size_t new_count = 0;
+    while (position < value.edits().size() &&
+           value.edits()[position].kind != linediff::edit_kind::equal) {
+      if (value.edits()[position].kind == linediff::edit_kind::erase)
+        ++old_count;
+      else
+        ++new_count;
+      ++position;
+    }
+    TEST_CHECK_EQ(change.old_count, old_count);
+    TEST_CHECK_EQ(change.new_count, new_count);
+  }
+  TEST_CHECK_EQ(change_index, value.changes().size());
 }
 
 } // namespace

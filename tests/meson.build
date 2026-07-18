@@ -103,14 +103,52 @@ if get_option('tests').allowed()
     )
   endif
 
-  umbrella_header_test = executable(
-    'umbrella-header-test',
-    'umbrella_header_test.cpp',
+  exhaustive_test = executable(
+    'exhaustive-test',
+    'exhaustive_test.cpp',
     dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
   )
   test(
-    'compile umbrella header',
-    umbrella_header_test,
-    suite: ['liblinediff', 'api'],
+    'exhaust all small document pairs',
+    exhaustive_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'algorithm', 'exhaustive'],
+    timeout: 120,
   )
+
+  limits_test = executable(
+    'limits-test',
+    'limits_test.cpp',
+    dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  )
+  test(
+    'enforce parsing and trace limits',
+    limits_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'limits'],
+  )
+
+  foreach header : [
+    'error',
+    'document',
+    'edit_script',
+    'compare',
+    'render',
+    'liblinediff',
+  ]
+    header_test = executable(
+      'header-' + header + '-test',
+      'header_' + header + '_test.cpp',
+      dependencies: liblinediff_dep,
+    )
+    test(
+      'compile ' + header + ' header independently',
+      header_test,
+      suite: ['liblinediff', 'api'],
+    )
+  endforeach
 endif
