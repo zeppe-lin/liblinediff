@@ -37,6 +37,37 @@ struct unified_options {
 std::string render_unified(const comparison& value,
                            const unified_options& options = {});
 
+/** Options controlling literal two-way conflict rendering. */
+struct conflict_options {
+  /** Label written after the old-side marker. */
+  std::string old_label{"old"};
+
+  /** Label written after the new-side marker. */
+  std::string new_label{"new"};
+};
+
+/** Result of rendering literal two-way conflict blocks. */
+struct conflict_result {
+  /** Complete rendered bytes. */
+  std::string text;
+
+  /** Number of changed regions represented by conflict markers. */
+  std::size_t conflicts{0};
+};
+
+/**
+ * Render every changed region as a literal two-way conflict block.
+ *
+ * Insertions and deletions retain an empty opposite side. The function does
+ * not choose a winner and does not claim three-way merge semantics.
+ *
+ * @param value Comparison to render.
+ * @param options Marker labels.
+ * @return Conflict-marked bytes and the number of marked regions.
+ */
+conflict_result render_conflicts(const comparison& value,
+                                 const conflict_options& options = {});
+
 } // namespace linediff
 
 #endif

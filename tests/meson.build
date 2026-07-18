@@ -61,6 +61,21 @@ if get_option('tests').allowed()
     suite: ['liblinediff', 'render'],
   )
 
+
+  conflict_test = executable(
+    'conflict-test',
+    'conflict_test.cpp',
+    dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  )
+  test(
+    'render literal two-way conflict blocks',
+    conflict_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'render'],
+  )
+
   umbrella_header_test = executable(
     'umbrella-header-test',
     'umbrella_header_test.cpp',

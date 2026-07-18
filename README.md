@@ -2,7 +2,7 @@ liblinediff
 ===========
 
 `liblinediff` is a C++17 library for comparing exact byte documents as ordered
-logical lines and rendering timestamp-free unified differences.
+logical lines.
 
 It currently provides:
 
@@ -10,15 +10,17 @@ It currently provides:
 * explicit input, line-count, and trace-memory limits;
 * shortest insertion/deletion scripts computed with Myers;
 * canonical change regions;
-* edit-script replay; and
-* unified diff rendering with configurable labels and context.
+* edit-script replay;
+* timestamp-free unified diff rendering; and
+* literal two-way conflict rendering.
 
 Line identity includes exact bytes and final-newline state.  Carriage returns,
 NUL bytes, invalid UTF-8, and every other byte are compared without decoding or
 normalization.
 
-Unified output escapes control bytes in labels, retains document bytes, and
-emits the conventional marker for unterminated lines.
+Conflict rendering represents every changed region with both sides, including
+an empty side for a pure insertion or deletion.  It does not select a winner or
+claim three-way merge semantics.
 
 Building
 --------

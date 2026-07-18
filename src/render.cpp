@@ -94,6 +94,23 @@ std::vector<std::pair<std::size_t, std::size_t>> collect_hunks(
   return hunks;
 }
 
+void append_line_bytes(std::string& output, const document& value,
+                       std::size_t index)
+{
+  const line_view line = value.line(index);
+  output.append(line.bytes.data(), line.bytes.size());
+  if (line.terminated)
+    output.push_back('\n');
+}
+
+void append_marker(std::string& output, const std::string& marker)
+{
+  if (!output.empty() && output.back() != '\n')
+    output.push_back('\n');
+  output.append(marker);
+  output.push_back('\n');
+}
+
 } // namespace
 
 std::string render_unified(const comparison& value,
@@ -154,6 +171,46 @@ std::string render_unified(const comparison& value,
   }
 
   return output;
+}
+
+
+conflict_result render_conflicts(const comparison& value,
+                                 const conflict_options& options)
+{
+  conflict_result result;
+  std::size_t position = 0;
+  while (position < value.edits().size()) {
+    if (value.edits()[position].kind == edit_kind::equal) {
+      append_line_bytes(result.text, value.old_document(),
+                        value.edits()[position].old_index);
+      ++position;
+      continue;
+    }
+
+    const std::size_t begin = position;
+    while (position < value.edits().size() &&
+           value.edits()[position].kind != edit_kind::equal)
+      ++position;
+
+    append_marker(result.text, "<<<<<<< " + escape_label(options.old_label));
+    for (std::size_t index = begin; index < position; ++index) {
+      if (value.edits()[index].kind == edit_kind::erase) {
+        append_line_bytes(result.text, value.old_document(),
+                          value.edits()[index].old_index);
+      }
+    }
+    append_marker(result.text, "=======");
+    for (std::size_t index = begin; index < position; ++index) {
+      if (value.edits()[index].kind == edit_kind::insert) {
+        append_line_bytes(result.text, value.new_document(),
+                          value.edits()[index].new_index);
+      }
+    }
+    append_marker(result.text, ">>>>>>> " + escape_label(options.new_label));
+    ++result.conflicts;
+  }
+
+  return result;
 }
 
 } // namespace linediff
