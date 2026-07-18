@@ -1,0 +1,10 @@
+// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#ifndef LIBLINEDIFF_LIBLINEDIFF_H
+#define LIBLINEDIFF_LIBLINEDIFF_H
+
+#include <liblinediff/document.h>
+#include <liblinediff/error.h>
+
+#endif

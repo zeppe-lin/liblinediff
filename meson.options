@@ -1,0 +1,21 @@
+option(
+  'link_mode',
+  type: 'combo',
+  choices: ['shared', 'static'],
+  value: 'shared',
+  description: 'How liblinediff links against external dependencies',
+)
+
+option(
+  'tests',
+  type: 'feature',
+  value: 'enabled',
+  description: 'Build and run unit tests',
+)
+
+option(
+  'interop_tests',
+  type: 'feature',
+  value: 'auto',
+  description: 'Run interoperability tests requiring external test tools',
+)
