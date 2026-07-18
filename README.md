@@ -1,16 +1,23 @@
 liblinediff
 ===========
 
-`liblinediff` is a C++17 library for indexing exact byte documents as logical
-lines.
+`liblinediff` is a C++17 library for comparing exact byte documents as ordered
+logical lines.
 
-The current implementation preserves line termination, carriage returns, NUL
-bytes, invalid UTF-8, and every other input byte without normalization.  It
-applies explicit byte and line-count limits while parsing strings or regular
-files.
+It currently provides:
 
-This first repository state establishes the document model used by the diff
-engine introduced in the following commits.
+* byte-preserving line documents;
+* explicit input, line-count, and trace-memory limits;
+* shortest insertion/deletion scripts computed with Myers;
+* canonical change regions; and
+* edit-script replay.
+
+Line identity includes exact bytes and final-newline state.  Carriage returns,
+NUL bytes, invalid UTF-8, and every other byte are compared without decoding or
+normalization.
+
+The randomized test suite checks generated scripts against an independent LCS
+oracle and verifies that replay reconstructs the new document exactly.
 
 Building
 --------

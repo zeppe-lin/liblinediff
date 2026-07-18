@@ -16,6 +16,36 @@ if get_option('tests').allowed()
     suite: ['liblinediff', 'model'],
   )
 
+
+  algorithm_test = executable(
+    'algorithm-test',
+    'algorithm_test.cpp',
+    dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  )
+  test(
+    'compute canonical shortest edit scripts',
+    algorithm_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'algorithm'],
+  )
+
+  property_test = executable(
+    'property-test',
+    'property_test.cpp',
+    dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  )
+  test(
+    'verify randomized scripts against LCS oracle',
+    property_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'algorithm', 'property'],
+    timeout: 120,
+  )
+
   umbrella_header_test = executable(
     'umbrella-header-test',
     'umbrella_header_test.cpp',

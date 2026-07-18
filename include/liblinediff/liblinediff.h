@@ -6,5 +6,7 @@
 
 #include <liblinediff/document.h>
 #include <liblinediff/error.h>
+#include <liblinediff/edit_script.h>
+#include <liblinediff/compare.h>
 
 #endif
