@@ -1,0 +1,159 @@
+// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include <liblinediff/render.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace linediff {
+namespace {
+
+bool consumes_old(edit_kind kind) noexcept
+{
+  return kind != edit_kind::insert;
+}
+
+bool consumes_new(edit_kind kind) noexcept
+{
+  return kind != edit_kind::erase;
+}
+
+void append_prefixed_line(std::string& output, char prefix,
+                          const document& value, std::size_t index)
+{
+  const line_view line = value.line(index);
+  output.push_back(prefix);
+  output.append(line.bytes.data(), line.bytes.size());
+  output.push_back('\n');
+  if (!line.terminated)
+    output.append("\\ No newline at end of file\n");
+}
+
+std::string escape_label(const std::string& value)
+{
+  std::string output;
+  output.reserve(value.size());
+  for (const unsigned char byte : value) {
+    switch (byte) {
+    case '\\':
+      output.append("\\\\");
+      break;
+    case '\n':
+      output.append("\\n");
+      break;
+    case '\r':
+      output.append("\\r");
+      break;
+    case '\t':
+      output.append("\\t");
+      break;
+    default:
+      if (byte < 0x20U || byte == 0x7fU) {
+        static constexpr char hex[] = "0123456789abcdef";
+        output.append("\\x");
+        output.push_back(hex[(byte >> 4U) & 0x0fU]);
+        output.push_back(hex[byte & 0x0fU]);
+      } else {
+        output.push_back(static_cast<char>(byte));
+      }
+      break;
+    }
+  }
+  return output;
+}
+
+std::string range_text(std::size_t before, std::size_t count)
+{
+  const std::size_t start = count == 0U ? before : before + 1U;
+  if (count == 1U)
+    return std::to_string(start);
+  return std::to_string(start) + ',' + std::to_string(count);
+}
+
+std::vector<std::pair<std::size_t, std::size_t>> collect_hunks(
+    const std::vector<edit>& edits, std::size_t context)
+{
+  std::vector<std::pair<std::size_t, std::size_t>> hunks;
+  for (std::size_t index = 0; index < edits.size(); ++index) {
+    if (edits[index].kind == edit_kind::equal)
+      continue;
+
+    const std::size_t begin = index > context ? index - context : 0U;
+    const std::size_t end =
+        std::min(edits.size(), index + context + 1U);
+    if (hunks.empty() || begin > hunks.back().second) {
+      hunks.emplace_back(begin, end);
+    } else {
+      hunks.back().second = std::max(hunks.back().second, end);
+    }
+  }
+  return hunks;
+}
+
+} // namespace
+
+std::string render_unified(const comparison& value,
+                           const unified_options& options)
+{
+  if (value.identical())
+    return {};
+
+  const std::vector<edit>& edits = value.edits();
+  const auto hunks = collect_hunks(edits, options.context);
+
+  std::vector<std::size_t> old_before(edits.size() + 1U, 0U);
+  std::vector<std::size_t> new_before(edits.size() + 1U, 0U);
+  for (std::size_t index = 0; index < edits.size(); ++index) {
+    old_before[index + 1U] = old_before[index] +
+        (consumes_old(edits[index].kind) ? 1U : 0U);
+    new_before[index + 1U] = new_before[index] +
+        (consumes_new(edits[index].kind) ? 1U : 0U);
+  }
+
+  std::string output;
+  output.append("--- ");
+  output.append(escape_label(options.old_label));
+  output.push_back('\n');
+  output.append("+++ ");
+  output.append(escape_label(options.new_label));
+  output.push_back('\n');
+
+  for (const auto& hunk : hunks) {
+    const std::size_t begin = hunk.first;
+    const std::size_t end = hunk.second;
+    const std::size_t old_count = old_before[end] - old_before[begin];
+    const std::size_t new_count = new_before[end] - new_before[begin];
+
+    output.append("@@ -");
+    output.append(range_text(old_before[begin], old_count));
+    output.append(" +");
+    output.append(range_text(new_before[begin], new_count));
+    output.append(" @@\n");
+
+    for (std::size_t index = begin; index < end; ++index) {
+      const edit& item = edits[index];
+      switch (item.kind) {
+      case edit_kind::equal:
+        append_prefixed_line(output, ' ', value.old_document(),
+                             item.old_index);
+        break;
+      case edit_kind::erase:
+        append_prefixed_line(output, '-', value.old_document(),
+                             item.old_index);
+        break;
+      case edit_kind::insert:
+        append_prefixed_line(output, '+', value.new_document(),
+                             item.new_index);
+        break;
+      }
+    }
+  }
+
+  return output;
+}
+
+} // namespace linediff

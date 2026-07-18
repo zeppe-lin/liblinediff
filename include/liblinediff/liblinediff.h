@@ -8,5 +8,6 @@
 #include <liblinediff/error.h>
 #include <liblinediff/edit_script.h>
 #include <liblinediff/compare.h>
+#include <liblinediff/render.h>
 
 #endif

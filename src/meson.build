@@ -5,6 +5,7 @@ liblinediff = library(
   [
     'document.cpp',
     'compare.cpp',
+    'render.cpp',
   ],
   include_directories: public_inc,
   install: true,
@@ -25,6 +26,7 @@ install_headers(
   '../include/liblinediff/document.h',
   '../include/liblinediff/edit_script.h',
   '../include/liblinediff/compare.h',
+  '../include/liblinediff/render.h',
   subdir: 'liblinediff',
 )
 

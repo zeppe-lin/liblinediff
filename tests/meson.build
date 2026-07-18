@@ -46,6 +46,21 @@ if get_option('tests').allowed()
     timeout: 120,
   )
 
+
+  unified_test = executable(
+    'unified-test',
+    'unified_test.cpp',
+    dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  )
+  test(
+    'render timestamp-free unified diffs',
+    unified_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'render'],
+  )
+
   umbrella_header_test = executable(
     'umbrella-header-test',
     'umbrella_header_test.cpp',
