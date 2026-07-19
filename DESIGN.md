@@ -76,6 +76,20 @@ Unified rendering is timestamp-free.  Labels escape control bytes and
 backslashes; document bytes are otherwise emitted exactly.  Unterminated lines
 receive the conventional `No newline at end of file` marker.
 
+Before output reaches a consumer, every serialized unified-diff record is
+classified as an old header, new header, hunk header, context line, deletion,
+insertion, or missing-newline marker.  `write_unified()` streams those records
+to a `unified_sink`; `render_unified()` uses the same path to concatenate plain
+bytes.
+
+Classification is part of comparison presentation semantics.  Styling is not.
+The library emits no ANSI escapes, chooses no color policy, and does not inspect
+terminals.  Consumers can style records without reparsing diff prefixes.
+
+Each sink call receives one complete record including its terminating newline.
+The view is valid only during the call.  A sink exception propagates immediately
+and no rollback is attempted.
+
 Conflict rendering is deliberately literal.  Every changed region receives
 old and new marker sections, including empty sections for pure insertions and
 deletions.  It is not a merge algorithm.

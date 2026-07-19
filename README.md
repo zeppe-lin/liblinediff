@@ -11,7 +11,8 @@ It provides:
 * shortest insertion/deletion scripts computed with Myers;
 * canonical change regions;
 * edit-script replay;
-* timestamp-free unified diff rendering; and
+* semantically classified unified-diff record streaming;
+* timestamp-free plain unified diff rendering; and
 * literal two-way conflict rendering.
 
 Line identity includes exact bytes and final-newline state.  Carriage returns,
@@ -41,11 +42,20 @@ bytes or regular files
        |       |
        |       +-- changes and edit replay
        |
-       +---------- unified or conflict rendering
+       +---------- semantic unified records or conflict rendering
 ```
 
 A comparison owns both input documents.  Its operations and changed regions
 therefore remain bound to the exact bytes that were compared.
+
+Unified rendering assigns a semantic kind to every old header, new header,
+hunk header, context line, deletion, insertion, and missing-newline marker
+before passing the serialized record to a consumer.  The library emits no
+terminal escape sequences.  A terminal, HTML, or structured-output frontend
+may style records without parsing their leading bytes.
+
+`render_unified()` is the plain-byte convenience interface over the same
+semantic record stream.
 
 Conflict rendering represents every changed region with both sides, including
 an empty side for a pure insertion or deletion.  It does not select a winner or
@@ -136,7 +146,19 @@ linediff::unified_options options;
 options.old_label = "installed";
 options.new_label = "incoming";
 
-const std::string difference =
+class terminal_sink final : public linediff::unified_sink {
+public:
+  void write(linediff::unified_record_kind kind,
+             std::string_view bytes) override
+  {
+    // Select presentation from kind, then write bytes exactly.
+  }
+};
+
+terminal_sink sink;
+linediff::write_unified(result, sink, options);
+
+const std::string plain_difference =
     linediff::render_unified(result, options);
 ```
 
@@ -152,8 +174,9 @@ Testing
 
 The suite includes exact behavior tests, 40,401 exhaustive small document
 pairs, 20,000 randomized comparisons checked against an independent LCS
-oracle, resource-bound tests, independent public-header builds, and 1,000
-randomized unified diffs applied by `patch(1)`.
+oracle, 5,000 randomized semantic-record streams, resource-bound tests,
+independent public-header builds, and 1,000 randomized unified diffs applied
+by `patch(1)`.
 
 See `TESTING.md` for the complete test contract.
 

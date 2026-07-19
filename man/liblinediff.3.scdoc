@@ -15,6 +15,14 @@ auto result = linediff::compare(old_bytes, new_bytes);
 std::string patch = linediff::render_unified(result);
 ```
 
+```
+class sink : public linediff::unified_sink {
+public:
+  void write(linediff::unified_record_kind kind,
+             std::string_view bytes) override;
+};
+```
+
 # DESCRIPTION
 
 *liblinediff* indexes exact byte documents as logical lines, computes a
@@ -56,9 +64,20 @@ comparison, its result is byte-identical to the new document.
 
 # RENDERING
 
-*render_unified()* emits a timestamp-free unified difference.  Header labels
-and context length are controlled by *unified_options*.  Control bytes in
-labels are escaped.  Document bytes are emitted without normalization.
+*write_unified()* emits a timestamp-free unified difference through a
+*unified_sink*.  Each complete serialized record is classified as an old
+header, new header, hunk header, context line, deletion, insertion, or
+missing-newline marker before it reaches the sink.  Record bytes include the
+terminating newline and remain valid only during the *write()* call.
+
+This semantic stream lets a terminal or other frontend style records without
+parsing diff prefixes.  The library itself emits no terminal escape sequences
+and chooses no color policy.  Exceptions raised by the sink propagate to the
+caller.
+
+*render_unified()* concatenates the same record stream into plain bytes.
+Header labels and context length are controlled by *unified_options*.  Control
+bytes in labels are escaped.  Document bytes are emitted without normalization.
 
 *render_conflicts()* emits every changed region as a literal conflict block.
 Insertions and deletions retain an empty opposite side.  This function does

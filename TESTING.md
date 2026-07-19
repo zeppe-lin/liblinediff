@@ -58,6 +58,16 @@ Renderer tests
 context sizes, separated and merged hunks, unterminated lines, escaped labels,
 CR bytes, NUL bytes, and large replacement regions.
 
+`unified_record_test.cpp` contains 8 named cases for semantic record ordering,
+misleading source prefixes, separate missing-newline markers, byte-exact plain
+serialization, NUL preservation, and sink exception propagation.
+
+`unified_record_property_test.cpp` generates 5,000 deterministic document pairs
+containing repeated lines, diff-like source prefixes, carriage returns, NUL
+bytes, and varied final-newline states.  It verifies semantic stream structure,
+changed-line identity against the edit script, complete records, and byte-exact
+agreement with the plain renderer.
+
 `conflict_test.cpp` contains 9 exact-output cases for replacements, pure
 insertions, pure deletions, multiple regions, unterminated lines, escaped
 labels, and NUL bytes.
