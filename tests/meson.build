@@ -61,6 +61,20 @@ if get_option('tests').allowed()
     suite: ['liblinediff', 'render'],
   )
 
+  unified_record_test = executable(
+    'unified-record-test',
+    'unified_record_test.cpp',
+    dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  )
+  test(
+    'stream semantic unified diff records',
+    unified_record_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'render', 'api'],
+  )
+
 
   conflict_test = executable(
     'conflict-test',
