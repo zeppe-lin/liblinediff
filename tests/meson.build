@@ -75,6 +75,21 @@ if get_option('tests').allowed()
     suite: ['liblinediff', 'render', 'api'],
   )
 
+  unified_record_property_test = executable(
+    'unified-record-property-test',
+    'unified_record_property_test.cpp',
+    dependencies: liblinediff_dep,
+    cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  )
+  test(
+    'verify semantic unified record streams',
+    unified_record_property_test,
+    env: test_environment,
+    protocol: 'tap',
+    suite: ['liblinediff', 'render', 'property'],
+    timeout: 120,
+  )
+
 
   conflict_test = executable(
     'conflict-test',
