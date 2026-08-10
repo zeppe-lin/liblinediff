@@ -144,6 +144,7 @@ std::vector<edit> compare_middle(const document& old_document,
                               resource_limits.max_trace_bytes))
     throw limit_error("line diff frontier exceeds trace limit");
 
+  const std::size_t frontier_bytes = width * sizeof(index_type);
   const index_type offset = static_cast<index_type>(maximum + 1U);
   std::vector<index_type> frontier(width, 0);
   frontier[static_cast<std::size_t>(offset + 1)] = 0;
@@ -152,11 +153,6 @@ std::vector<edit> compare_middle(const document& old_document,
   std::size_t final_distance = 0;
   bool found = false;
   for (std::size_t distance = 0; distance <= maximum; ++distance) {
-    if (checked_product_exceeds(trace.size() + 1U,
-                                width * sizeof(index_type),
-                                resource_limits.max_trace_bytes))
-      throw limit_error("line diff trace exceeds memory limit");
-
     const index_type signed_distance = static_cast<index_type>(distance);
     for (index_type diagonal = -signed_distance;
          diagonal <= signed_distance; diagonal += 2) {
@@ -192,9 +188,13 @@ std::vector<edit> compare_middle(const document& old_document,
       }
     }
 
-    trace.push_back(frontier);
     if (found)
       break;
+
+    if (checked_product_exceeds(trace.size() + 2U, frontier_bytes,
+                                resource_limits.max_trace_bytes))
+      throw limit_error("line diff trace exceeds memory limit");
+    trace.push_back(frontier);
   }
 
   if (!found)

@@ -48,7 +48,9 @@ The _limits_ structure bounds:
 - the number of logical lines in either input; and
 - the memory retained for Myers backtracking.
 
-A limit violation throws *linediff::limit_error*.
+The trace-memory limit accounts for the live Myers frontier and retained
+backtracking snapshot element storage together.  A limit violation throws
+*linediff::limit_error*.
 
 # EDIT SCRIPTS
 
@@ -76,8 +78,10 @@ and chooses no color policy.  Exceptions raised by the sink propagate to the
 caller.
 
 *render_unified()* concatenates the same record stream into plain bytes.
-Header labels and context length are controlled by *unified_options*.  Control
-bytes in labels are escaped.  Document bytes are emitted without normalization.
+Header labels and context length are controlled by *unified_options*.  Context
+requests larger than the remaining edit stream saturate at document bounds.
+Control bytes in labels are escaped.  Document bytes are emitted without
+normalization.
 
 *render_conflicts()* emits every changed region as a literal conflict block.
 Insertions and deletions retain an empty opposite side.  This function does

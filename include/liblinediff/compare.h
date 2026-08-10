@@ -8,6 +8,7 @@
 
 #include <liblinediff/document.h>
 #include <liblinediff/edit_script.h>
+#include <liblinediff/visibility.h>
 
 namespace linediff {
 
@@ -23,7 +24,7 @@ namespace linediff {
  * @return Owned comparison and shortest edit script.
  * @throws limit_error if the frontier or trace exceeds configured limits.
  */
-comparison compare(document old_document, document new_document,
+LINEDIFF_API comparison compare(document old_document, document new_document,
                    const limits& resource_limits = {});
 
 /**
@@ -34,7 +35,7 @@ comparison compare(document old_document, document new_document,
  * @param resource_limits Parsing and comparison limits.
  * @return Owned comparison and shortest edit script.
  */
-comparison compare(std::string old_bytes, std::string new_bytes,
+LINEDIFF_API comparison compare(std::string old_bytes, std::string new_bytes,
                    const limits& resource_limits = {});
 
 } // namespace linediff

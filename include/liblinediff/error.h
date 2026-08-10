@@ -6,18 +6,26 @@
 
 #include <stdexcept>
 
+#include <liblinediff/visibility.h>
+
 namespace linediff {
 
 /** Base class for errors reported by liblinediff. */
-class error : public std::runtime_error {
+class LINEDIFF_API error : public std::runtime_error {
 public:
   using std::runtime_error::runtime_error;
+
+  /** Destroy the error. */
+  ~error() override;
 };
 
 /** Error raised when an operation would exceed a configured resource limit. */
-class limit_error : public error {
+class LINEDIFF_API limit_error : public error {
 public:
   using error::error;
+
+  /** Destroy the resource-limit error. */
+  ~limit_error() override;
 };
 
 } // namespace linediff

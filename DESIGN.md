@@ -66,15 +66,21 @@ The caller controls three independent limits:
 * bytes retained for the frontier and backtracking trace.
 
 Every multiplication and width calculation used for trace allocation is
-checked before allocation.  Identical inputs and pure insertion/deletion cases
-avoid the frontier and therefore remain valid with a zero trace limit.
+checked before allocation.  The trace budget covers the live Myers frontier
+and retained backtracking snapshot element storage together; the final frontier
+is not retained as an unused snapshot.  Identical inputs and pure
+insertion/deletion cases avoid the frontier and therefore remain valid with a
+zero trace limit.
 
 Rendering
 ---------
 
 Unified rendering is timestamp-free.  Labels escape control bytes and
 backslashes; document bytes are otherwise emitted exactly.  Unterminated lines
-receive the conventional `No newline at end of file` marker.
+receive the conventional `No newline at end of file` marker.  Context expansion
+saturates at the available edit-stream bounds, including when the caller passes
+the maximum representable `std::size_t`; index arithmetic is never allowed to
+wrap.
 
 Before output reaches a consumer, every serialized unified-diff record is
 classified as an old header, new header, hunk header, context line, deletion,

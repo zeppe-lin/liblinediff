@@ -11,6 +11,8 @@
 #include <string_view>
 #include <vector>
 
+#include <liblinediff/visibility.h>
+
 namespace linediff {
 
 namespace detail {
@@ -58,7 +60,7 @@ public:
    * @return Parsed document.
    * @throws limit_error if the byte or line limit is exceeded.
    */
-  static document parse(std::string bytes,
+  static LINEDIFF_API document parse(std::string bytes,
                         const limits& resource_limits = {});
 
   /**
@@ -71,14 +73,14 @@ public:
    * @throws error if the file contents cannot be read.
    * @throws limit_error if a configured limit is exceeded.
    */
-  static document read_file(const std::filesystem::path& path,
+  static LINEDIFF_API document read_file(const std::filesystem::path& path,
                             const limits& resource_limits = {});
 
   /** Return the exact owned input bytes. */
-  const std::string& bytes() const noexcept;
+  LINEDIFF_API const std::string& bytes() const noexcept;
 
   /** Return the number of logical lines. */
-  std::size_t line_count() const noexcept;
+  LINEDIFF_API std::size_t line_count() const noexcept;
 
   /**
    * Return one logical line.
@@ -86,7 +88,7 @@ public:
    * @param index Zero-based line index.
    * @throws std::out_of_range if @p index is not valid.
    */
-  line_view line(std::size_t index) const;
+  LINEDIFF_API line_view line(std::size_t index) const;
 
 private:
   struct line_index {

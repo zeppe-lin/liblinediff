@@ -4,6 +4,7 @@
 #ifndef LIBLINEDIFF_LIBLINEDIFF_H
 #define LIBLINEDIFF_LIBLINEDIFF_H
 
+#include <liblinediff/visibility.h>
 #include <liblinediff/document.h>
 #include <liblinediff/error.h>
 #include <liblinediff/edit_script.h>

@@ -54,6 +54,23 @@ int main()
                       linediff::compare("a\n", "b\n", limits));
   });
 
+  tests.run("trace budget includes live frontier and snapshots", [] {
+    constexpr std::size_t frontier_entries = 7U;
+    constexpr std::size_t required_rows = 3U;
+    const std::size_t required =
+        frontier_entries * sizeof(std::ptrdiff_t) * required_rows;
+
+    linediff::limits exact;
+    exact.max_trace_bytes = required;
+    TEST_CHECK_EQ(linediff::compare("a\n", "b\n", exact).edit_distance(),
+                  2U);
+
+    linediff::limits short_budget;
+    short_budget.max_trace_bytes = required - 1U;
+    TEST_EXPECT_THROW(linediff::limit_error,
+                      linediff::compare("a\n", "b\n", short_budget));
+  });
+
   tests.run("trace growth is bounded", [] {
     linediff::limits limits;
     limits.max_trace_bytes = 1024U;

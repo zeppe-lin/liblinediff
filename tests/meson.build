@@ -1,183 +1,163 @@
-if get_option('tests').allowed()
-  test_environment = environment()
-  test_environment.set('LC_ALL', 'C')
+sh = find_program('sh')
+test_environment = environment()
+test_environment.set('LC_ALL', 'C')
+test_support_inc = include_directories('support')
 
-  document_test = executable(
-    'document-test',
-    'document_test.cpp',
+unit_tests = [
+  ['document', 'unit/document_test.cpp'],
+  ['algorithm', 'unit/algorithm_test.cpp'],
+  ['limits', 'unit/limits_test.cpp'],
+  ['unified', 'unit/unified_test.cpp'],
+  ['unified-record', 'unit/unified_record_test.cpp'],
+  ['conflict', 'unit/conflict_test.cpp'],
+]
+foreach spec : unit_tests
+  target = executable(
+    spec[0] + '-test',
+    spec[1],
+    include_directories: test_support_inc,
     dependencies: liblinediff_dep,
     cpp_args: '-D_GLIBCXX_ASSERTIONS',
+    install: false,
   )
   test(
-    'parse byte-preserving line documents',
-    document_test,
+    spec[0],
+    target,
     env: test_environment,
     protocol: 'tap',
-    suite: ['liblinediff', 'model'],
+    suite: ['liblinediff', 'unit'],
   )
+endforeach
 
+mechanism_test = executable(
+  'document-file-test',
+  'mechanism/document_file_test.cpp',
+  include_directories: test_support_inc,
+  dependencies: liblinediff_dep,
+  cpp_args: '-D_GLIBCXX_ASSERTIONS',
+  install: false,
+)
+test(
+  'document-file',
+  mechanism_test,
+  env: test_environment,
+  protocol: 'tap',
+  suite: ['liblinediff', 'mechanism'],
+)
 
-  algorithm_test = executable(
-    'algorithm-test',
-    'algorithm_test.cpp',
+property_tests = [
+  ['property', 'property/property_test.cpp'],
+  ['exhaustive', 'property/exhaustive_test.cpp'],
+  ['unified-record-property', 'property/unified_record_property_test.cpp'],
+]
+foreach spec : property_tests
+  target = executable(
+    spec[0] + '-test',
+    spec[1],
+    include_directories: test_support_inc,
     dependencies: liblinediff_dep,
     cpp_args: '-D_GLIBCXX_ASSERTIONS',
+    install: false,
   )
   test(
-    'compute canonical shortest edit scripts',
-    algorithm_test,
+    spec[0],
+    target,
     env: test_environment,
     protocol: 'tap',
-    suite: ['liblinediff', 'algorithm'],
-  )
-
-  property_test = executable(
-    'property-test',
-    'property_test.cpp',
-    dependencies: liblinediff_dep,
-    cpp_args: '-D_GLIBCXX_ASSERTIONS',
-  )
-  test(
-    'verify randomized scripts against LCS oracle',
-    property_test,
-    env: test_environment,
-    protocol: 'tap',
-    suite: ['liblinediff', 'algorithm', 'property'],
+    suite: ['liblinediff', 'property'],
     timeout: 120,
   )
+endforeach
 
+render_helper = executable(
+  'render-helper',
+  'integration/render_helper.cpp',
+  dependencies: liblinediff_dep,
+  install: false,
+)
 
-  unified_test = executable(
-    'unified-test',
-    'unified_test.cpp',
-    dependencies: liblinediff_dep,
-    cpp_args: '-D_GLIBCXX_ASSERTIONS',
-  )
+patch_program = find_program(
+  'patch',
+  required: get_option('interop_tests'),
+)
+if patch_program.found()
+  python = import('python').find_installation('python3')
   test(
-    'render timestamp-free unified diffs',
-    unified_test,
+    'unified-patch-interop',
+    python,
+    args: [
+      meson.current_source_dir() / 'integration/unified_patch_test.py',
+      render_helper,
+      patch_program,
+    ],
     env: test_environment,
-    protocol: 'tap',
-    suite: ['liblinediff', 'render'],
-  )
-
-  unified_record_test = executable(
-    'unified-record-test',
-    'unified_record_test.cpp',
-    dependencies: liblinediff_dep,
-    cpp_args: '-D_GLIBCXX_ASSERTIONS',
-  )
-  test(
-    'stream semantic unified diff records',
-    unified_record_test,
-    env: test_environment,
-    protocol: 'tap',
-    suite: ['liblinediff', 'render', 'api'],
-  )
-
-  unified_record_property_test = executable(
-    'unified-record-property-test',
-    'unified_record_property_test.cpp',
-    dependencies: liblinediff_dep,
-    cpp_args: '-D_GLIBCXX_ASSERTIONS',
-  )
-  test(
-    'verify semantic unified record streams',
-    unified_record_property_test,
-    env: test_environment,
-    protocol: 'tap',
-    suite: ['liblinediff', 'render', 'property'],
+    suite: ['liblinediff', 'integration', 'interop'],
     timeout: 120,
   )
-
-
-  conflict_test = executable(
-    'conflict-test',
-    'conflict_test.cpp',
-    dependencies: liblinediff_dep,
-    cpp_args: '-D_GLIBCXX_ASSERTIONS',
-  )
-  test(
-    'render literal two-way conflict blocks',
-    conflict_test,
-    env: test_environment,
-    protocol: 'tap',
-    suite: ['liblinediff', 'render'],
-  )
-
-
-  render_helper = executable(
-    'render-helper',
-    'render_helper.cpp',
-    dependencies: liblinediff_dep,
-  )
-
-  patch_program = find_program(
-    'patch',
-    required: get_option('interop_tests'),
-  )
-  if patch_program.found()
-    python = import('python').find_installation('python3')
-    test(
-      'apply generated unified diffs with patch',
-      python,
-      args: [
-        meson.current_source_dir() / 'unified_patch_test.py',
-        render_helper,
-        patch_program,
-      ],
-      env: test_environment,
-      suite: ['liblinediff', 'render', 'interop'],
-      timeout: 120,
-    )
-  endif
-
-  exhaustive_test = executable(
-    'exhaustive-test',
-    'exhaustive_test.cpp',
-    dependencies: liblinediff_dep,
-    cpp_args: '-D_GLIBCXX_ASSERTIONS',
-  )
-  test(
-    'exhaust all small document pairs',
-    exhaustive_test,
-    env: test_environment,
-    protocol: 'tap',
-    suite: ['liblinediff', 'algorithm', 'exhaustive'],
-    timeout: 120,
-  )
-
-  limits_test = executable(
-    'limits-test',
-    'limits_test.cpp',
-    dependencies: liblinediff_dep,
-    cpp_args: '-D_GLIBCXX_ASSERTIONS',
-  )
-  test(
-    'enforce parsing and trace limits',
-    limits_test,
-    env: test_environment,
-    protocol: 'tap',
-    suite: ['liblinediff', 'limits'],
-  )
-
-  foreach header : [
-    'error',
-    'document',
-    'edit_script',
-    'compare',
-    'render',
-    'liblinediff',
-  ]
-    header_test = executable(
-      'header-' + header + '-test',
-      'header_' + header + '_test.cpp',
-      dependencies: liblinediff_dep,
-    )
-    test(
-      'compile ' + header + ' header independently',
-      header_test,
-      suite: ['liblinediff', 'api'],
-    )
-  endforeach
 endif
+
+foreach header : [
+  'visibility',
+  'error',
+  'document',
+  'edit_script',
+  'compare',
+  'render',
+  'liblinediff',
+]
+  header_test = executable(
+    'header-' + header + '-test',
+    'header/header_' + header + '_test.cpp',
+    dependencies: liblinediff_dep,
+    install: false,
+  )
+  test(
+    'public-header-' + header,
+    header_test,
+    suite: ['liblinediff', 'header'],
+  )
+endforeach
+
+if library_kind == 'shared'
+  nm = find_program('nm')
+  test(
+    'abi-surface',
+    sh,
+    args: [
+      meson.current_source_dir() / 'contracts/check_abi_surface.sh',
+      nm.full_path(),
+      liblinediff.full_path(),
+      meson.project_source_root() / 'abi/liblinediff.exports',
+    ],
+    suite: ['liblinediff', 'contract'],
+  )
+endif
+
+foreach contract : [
+  'ci_qualification_source',
+  'documentation_source',
+  'doxygen_contract',
+  'repository_contract',
+  'test_layout',
+]
+  test(
+    contract.replace('_', '-'),
+    sh,
+    args: [
+      meson.current_source_dir() / ('contracts/check_' + contract + '.sh'),
+      meson.project_source_root(),
+    ],
+    suite: ['liblinediff', 'contract'],
+  )
+endforeach
+
+test(
+  'pkgconfig-metadata',
+  sh,
+  args: [
+    meson.current_source_dir() / 'contracts/check_pkgconfig_metadata.sh',
+    meson.project_build_root(),
+    meson.project_version(),
+  ],
+  suite: ['liblinediff', 'contract'],
+)

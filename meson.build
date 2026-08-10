@@ -1,7 +1,7 @@
 project(
   'liblinediff',
   'cpp',
-  version: '0.2.0',
+  version: '0.2.1',
   license: 'GPL-3.0-or-later',
   meson_version: '>=1.6.0',
   default_options: [
@@ -22,8 +22,24 @@ if (library_kind == 'static') != want_static
   error('default_library and link_mode must both select shared or static')
 endif
 
+cpp = meson.get_compiler('cpp')
+visibility_cpp_args = []
+if cpp.has_argument('-fvisibility-inlines-hidden')
+  visibility_cpp_args += ['-fvisibility-inlines-hidden']
+endif
+
 pkgconf = import('pkgconfig')
 
 subdir('src')
 subdir('man')
-subdir('tests')
+if get_option('tests').allowed()
+  subdir('tests')
+endif
+
+install_data(
+  'README.md',
+  'DESIGN.md',
+  'TESTING.md',
+  'HISTORY.md',
+  install_dir: get_option('datadir') / 'doc' / meson.project_name(),
+)

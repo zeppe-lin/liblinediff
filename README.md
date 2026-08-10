@@ -55,7 +55,9 @@ terminal escape sequences.  A terminal, HTML, or structured-output frontend
 may style records without parsing their leading bytes.
 
 `render_unified()` is the plain-byte convenience interface over the same
-semantic record stream.
+semantic record stream.  A requested context larger than the remaining edit
+stream saturates at the available document bounds; context arithmetic never
+wraps.
 
 Conflict rendering represents every changed region with both sides, including
 an empty side for a pure insertion or deletion.  It does not select a winner or
@@ -185,9 +187,14 @@ Layout
 
 * `include/liblinediff/` — public API;
 * `src/` — library implementation;
-* `tests/` — model, algorithm, renderer, limit, property, and interop tests;
+* `tests/unit/` — model, algorithm, limits, and renderer examples;
+* `tests/mechanism/` — concrete regular-file ingestion;
+* `tests/property/` — exhaustive and randomized independent oracles;
+* `tests/integration/` — external `patch(1)` interoperability;
+* `tests/header/` — independent installed-header compilation;
+* `tests/contracts/` — ABI, metadata, documentation, CI, and layout contracts;
 * `man/` — manual source; and
-* `.github/workflows/` — shared/static CI builds.
+* `.github/workflows/` — shared/static, sanitizer, installed, and docs CI.
 
 License
 -------

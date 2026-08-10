@@ -11,6 +11,9 @@
 #include <vector>
 
 namespace linediff {
+
+unified_sink::~unified_sink() = default;
+
 namespace {
 
 bool consumes_old(edit_kind kind) noexcept
@@ -96,8 +99,10 @@ std::vector<std::pair<std::size_t, std::size_t>> collect_hunks(
       continue;
 
     const std::size_t begin = index > context ? index - context : 0U;
-    const std::size_t end =
-        std::min(edits.size(), index + context + 1U);
+    const std::size_t remaining = edits.size() - index - 1U;
+    const std::size_t end = context >= remaining
+        ? edits.size()
+        : index + context + 1U;
     if (hunks.empty() || begin > hunks.back().second) {
       hunks.emplace_back(begin, end);
     } else {

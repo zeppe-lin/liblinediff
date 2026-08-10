@@ -6,6 +6,7 @@
 #include <liblinediff/compare.h>
 #include <liblinediff/render.h>
 
+#include <limits>
 #include <string>
 
 namespace {
@@ -89,6 +90,16 @@ int main()
     TEST_CHECK_EQ(
         linediff::render_unified(
             linediff::compare("a\nb\nc\n", "a\nx\nc\n"), options(1U)),
+        std::string("--- old\n+++ new\n"
+                    "@@ -1,3 +1,3 @@\n"
+                    " a\n-b\n+x\n c\n"));
+  });
+
+  tests.run("maximum context saturates at document bounds", [] {
+    TEST_CHECK_EQ(
+        linediff::render_unified(
+            linediff::compare("a\nb\nc\n", "a\nx\nc\n"),
+            options(std::numeric_limits<std::size_t>::max())),
         std::string("--- old\n+++ new\n"
                     "@@ -1,3 +1,3 @@\n"
                     " a\n-b\n+x\n c\n"));

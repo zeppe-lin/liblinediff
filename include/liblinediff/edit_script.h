@@ -9,6 +9,7 @@
 #include <vector>
 
 #include <liblinediff/document.h>
+#include <liblinediff/visibility.h>
 
 namespace linediff {
 
@@ -55,22 +56,22 @@ struct change {
 class comparison {
 public:
   /** Return the old document. */
-  const document& old_document() const noexcept;
+  LINEDIFF_API const document& old_document() const noexcept;
 
   /** Return the new document. */
-  const document& new_document() const noexcept;
+  LINEDIFF_API const document& new_document() const noexcept;
 
   /** Return canonical line operations. */
-  const std::vector<edit>& edits() const noexcept;
+  LINEDIFF_API const std::vector<edit>& edits() const noexcept;
 
   /** Return maximal changed regions. */
-  const std::vector<change>& changes() const noexcept;
+  LINEDIFF_API const std::vector<change>& changes() const noexcept;
 
   /** Return the number of erase and insert operations. */
-  std::size_t edit_distance() const noexcept;
+  LINEDIFF_API std::size_t edit_distance() const noexcept;
 
   /** Return true when both documents have identical line sequences. */
-  bool identical() const noexcept;
+  LINEDIFF_API bool identical() const noexcept;
 
 private:
   comparison(document old_document, document new_document,
@@ -92,7 +93,7 @@ private:
  * @param value Comparison to replay.
  * @return Bytes reconstructed from equal old lines and inserted new lines.
  */
-std::string apply(const comparison& value);
+LINEDIFF_API std::string apply(const comparison& value);
 
 } // namespace linediff
 

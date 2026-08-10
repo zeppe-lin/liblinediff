@@ -46,6 +46,8 @@ jobs:
           CXX: ${{ matrix.compiler }}
         run: |
           meson setup build \
+            --prefix=/usr \
+            --libdir=lib \
             -Ddefault_library=${{ matrix.default_library }} \
             -Dlink_mode=${{ matrix.link_mode }} \
             -Dinterop_tests=enabled \
@@ -57,6 +59,14 @@ jobs:
 
       - name: Test
         run: meson test -C build --print-errorlogs
+
+      - name: Qualify installed API
+        env:
+          CXX: ${{ matrix.compiler }}
+        run: |
+          rm -rf stage
+          DESTDIR="$PWD/stage" meson install -C build
+          ./ci/qualify-installed.sh "$PWD/stage" ${{ matrix.link_mode }}
 
   sanitize:
     name: address-undefined-sanitizers

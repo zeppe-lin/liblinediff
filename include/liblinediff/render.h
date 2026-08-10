@@ -9,6 +9,7 @@
 #include <string_view>
 
 #include <liblinediff/edit_script.h>
+#include <liblinediff/visibility.h>
 
 namespace linediff {
 
@@ -56,9 +57,10 @@ enum class unified_record_kind {
  * Implementations may write plain bytes, apply terminal styling, or translate
  * records into another presentation without parsing diff prefixes.
  */
-class unified_sink {
+class LINEDIFF_API unified_sink {
 public:
-  virtual ~unified_sink() = default;
+  /** Destroy the sink. */
+  virtual ~unified_sink();
 
   /**
    * Consume one unified-diff record.
@@ -83,7 +85,7 @@ public:
  * @param sink Destination for semantically classified records.
  * @param options Header labels and context size.
  */
-void write_unified(const comparison& value, unified_sink& sink,
+LINEDIFF_API void write_unified(const comparison& value, unified_sink& sink,
                    const unified_options& options = {});
 
 /**
@@ -95,7 +97,7 @@ void write_unified(const comparison& value, unified_sink& sink,
  * @param options Header labels and context size.
  * @return Empty string for identical inputs, otherwise unified diff bytes.
  */
-std::string render_unified(const comparison& value,
+LINEDIFF_API std::string render_unified(const comparison& value,
                            const unified_options& options = {});
 
 /** Options controlling literal two-way conflict rendering. */
@@ -126,7 +128,7 @@ struct conflict_result {
  * @param options Marker labels.
  * @return Conflict-marked bytes and the number of marked regions.
  */
-conflict_result render_conflicts(const comparison& value,
+LINEDIFF_API conflict_result render_conflicts(const comparison& value,
                                  const conflict_options& options = {});
 
 } // namespace linediff
