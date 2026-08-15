@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef LIBLINEDIFF_DOCUMENT_H
-#define LIBLINEDIFF_DOCUMENT_H
+#pragma once
 
 #include <cstddef>
 #include <cstdint>
@@ -55,26 +54,28 @@ public:
   /**
    * Parse exact bytes into a line-indexed document.
    *
-   * @param bytes Bytes to own and index.
-   * @param resource_limits Limits applied during parsing.
-   * @return Parsed document.
-   * @throws limit_error if the byte or line limit is exceeded.
+   * \param bytes Bytes to own and index.
+   * \param resource_limits Limits applied during parsing.
+   * \return Parsed document.
+   * \throws limit_error if the byte or line limit is exceeded.
    */
-  static LINEDIFF_API document parse(std::string bytes,
-                        const limits& resource_limits = {});
+  static LINEDIFF_API document parse(
+      std::string bytes,
+      const limits& resource_limits = {});
 
   /**
    * Read and parse a regular file without text decoding.
    *
-   * @param path File to read.
-   * @param resource_limits Limits applied before and during reading.
-   * @return Parsed file contents.
-   * @throws std::system_error if file metadata cannot be read.
-   * @throws error if the file contents cannot be read.
-   * @throws limit_error if a configured limit is exceeded.
+   * \param path File to read.
+   * \param resource_limits Limits applied before and during reading.
+   * \return Parsed file contents.
+   * \throws std::system_error if file metadata cannot be read.
+   * \throws error if the file contents cannot be read.
+   * \throws limit_error if a configured limit is exceeded.
    */
-  static LINEDIFF_API document read_file(const std::filesystem::path& path,
-                            const limits& resource_limits = {});
+  static LINEDIFF_API document read_file(
+      const std::filesystem::path& path,
+      const limits& resource_limits = {});
 
   /** Return the exact owned input bytes. */
   LINEDIFF_API const std::string& bytes() const noexcept;
@@ -85,8 +86,8 @@ public:
   /**
    * Return one logical line.
    *
-   * @param index Zero-based line index.
-   * @throws std::out_of_range if @p index is not valid.
+   * \param index Zero-based line index.
+   * \throws std::out_of_range if \p index is not valid.
    */
   LINEDIFF_API line_view line(std::size_t index) const;
 
@@ -105,5 +106,3 @@ private:
 };
 
 } // namespace linediff
-
-#endif

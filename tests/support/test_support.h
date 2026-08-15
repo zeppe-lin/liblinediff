@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef LIBLINEDIFF_TEST_SUPPORT_H
-#define LIBLINEDIFF_TEST_SUPPORT_H
+#pragma once
 
 #include <exception>
 #include <functional>
@@ -82,7 +81,7 @@ void expect_throw(Function&& function, const char* expression,
     const auto test_lhs = (lhs);                                              \
     const auto test_rhs = (rhs);                                              \
     if (!(test_lhs == test_rhs))                                              \
-      ::test_support::fail(#lhs " == " #rhs, __FILE__, __LINE__);            \
+      ::test_support::fail(#lhs " == " #rhs, __FILE__, __LINE__);             \
   } while (false)
 
 #define TEST_EXPECT_THROW(exception_type, expression)                         \
@@ -90,4 +89,3 @@ void expect_throw(Function&& function, const char* expression,
       [&] { static_cast<void>(expression); }, #expression, __FILE__,          \
       __LINE__)
 
-#endif

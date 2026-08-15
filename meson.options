@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 option(
   'link_mode',
   type: 'combo',
@@ -19,7 +22,6 @@ option(
   value: 'auto',
   description: 'Run interoperability tests requiring external test tools',
 )
-
 
 option(
   'man_pages',

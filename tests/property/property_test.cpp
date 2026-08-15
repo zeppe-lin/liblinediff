@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "test_support.h"
@@ -25,8 +25,9 @@ std::string encode(const std::vector<record>& records)
   std::string result;
   for (const record& value : records) {
     result += value.bytes;
-    if (value.terminated)
+    if (value.terminated) {
       result.push_back('\n');
+    }
   }
   return result;
 }

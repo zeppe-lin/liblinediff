@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef LIBLINEDIFF_ERROR_H
-#define LIBLINEDIFF_ERROR_H
+#pragma once
 
 #include <stdexcept>
 
@@ -29,5 +28,3 @@ public:
 };
 
 } // namespace linediff
-
-#endif

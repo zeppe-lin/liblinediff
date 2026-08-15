@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <liblinediff/document.h>
@@ -25,16 +25,18 @@ std::uint64_t hash_bytes(std::string_view value) noexcept
 
 document document::parse(std::string bytes, const limits& resource_limits)
 {
-  if (bytes.size() > resource_limits.max_input_bytes)
+  if (bytes.size() > resource_limits.max_input_bytes) {
     throw limit_error("line document exceeds byte limit");
+  }
 
   document result;
   result.bytes_ = std::move(bytes);
 
   std::size_t begin = 0;
   while (begin < result.bytes_.size()) {
-    if (result.lines_.size() >= resource_limits.max_lines)
+    if (result.lines_.size() >= resource_limits.max_lines) {
       throw limit_error("line document exceeds line limit");
+    }
 
     const std::size_t newline = result.bytes_.find('\n', begin);
     if (newline == std::string::npos) {
@@ -61,30 +63,36 @@ document document::parse(std::string bytes, const limits& resource_limits)
   return result;
 }
 
-document document::read_file(const std::filesystem::path& path,
-                             const limits& resource_limits)
+document document::read_file(
+    const std::filesystem::path& path,
+    const limits& resource_limits)
 {
   std::error_code error_code;
   const std::uintmax_t size = std::filesystem::file_size(path, error_code);
-  if (error_code)
+  if (error_code) {
     throw std::system_error(error_code, "file size: " + path.string());
-  if (size > resource_limits.max_input_bytes)
-    throw limit_error("file exceeds line document byte limit: " +
-                      path.string());
+  }
+  if (size > resource_limits.max_input_bytes) {
+    throw limit_error(
+        "file exceeds line document byte limit: " + path.string());
+  }
 
   std::ifstream input(path, std::ios::binary);
-  if (!input)
+  if (!input) {
     throw error("cannot open " + path.string());
+  }
 
   std::string bytes;
   bytes.reserve(static_cast<std::size_t>(size));
   bytes.assign(std::istreambuf_iterator<char>(input),
                std::istreambuf_iterator<char>());
-  if (!input.eof() && input.fail())
+  if (!input.eof() && input.fail()) {
     throw error("cannot read " + path.string());
-  if (bytes.size() > resource_limits.max_input_bytes)
-    throw limit_error("file grew beyond line document byte limit: " +
-                      path.string());
+  }
+  if (bytes.size() > resource_limits.max_input_bytes) {
+    throw limit_error(
+        "file grew beyond line document byte limit: " + path.string());
+  }
 
   return parse(std::move(bytes), resource_limits);
 }
@@ -107,6 +115,5 @@ line_view document::line(std::size_t index) const
       value.terminated,
   };
 }
-
 
 } // namespace linediff

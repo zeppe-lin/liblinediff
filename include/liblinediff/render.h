@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef LIBLINEDIFF_RENDER_H
-#define LIBLINEDIFF_RENDER_H
+#pragma once
 
 #include <cstddef>
 #include <string>
@@ -65,11 +64,12 @@ public:
   /**
    * Consume one unified-diff record.
    *
-   * @param kind Semantic role assigned by the renderer.
-   * @param bytes Complete serialized record including its final newline byte.
+   * \param kind Semantic role assigned by the renderer.
+   * \param bytes Complete serialized record including its final newline byte.
    */
-  virtual void write(unified_record_kind kind,
-                     std::string_view bytes) = 0;
+  virtual void write(
+      unified_record_kind kind,
+      std::string_view bytes) = 0;
 };
 
 /**
@@ -78,27 +78,29 @@ public:
  * Labels escape control bytes and backslashes. Document bytes are otherwise
  * emitted exactly. Unterminated lines produce a separate
  * unified_record_kind::no_newline record after the affected source line.
- * Identical inputs emit no records. Exceptions raised by @p sink propagate to
+ * Identical inputs emit no records. Exceptions raised by \p sink propagate to
  * the caller; rendering has no rollback semantics.
  *
- * @param value Comparison to render.
- * @param sink Destination for semantically classified records.
- * @param options Header labels and context size.
+ * \param value Comparison to render.
+ * \param sink Destination for semantically classified records.
+ * \param options Header labels and context size.
  */
-LINEDIFF_API void write_unified(const comparison& value, unified_sink& sink,
-                   const unified_options& options = {});
+LINEDIFF_API void write_unified(
+    const comparison& value, unified_sink& sink,
+    const unified_options& options = {});
 
 /**
  * Render a comparison as a timestamp-free unified diff string.
  *
  * This is the plain-byte convenience interface over write_unified().
  *
- * @param value Comparison to render.
- * @param options Header labels and context size.
- * @return Empty string for identical inputs, otherwise unified diff bytes.
+ * \param value Comparison to render.
+ * \param options Header labels and context size.
+ * \return Empty string for identical inputs, otherwise unified diff bytes.
  */
-LINEDIFF_API std::string render_unified(const comparison& value,
-                           const unified_options& options = {});
+LINEDIFF_API std::string render_unified(
+    const comparison& value,
+    const unified_options& options = {});
 
 /** Options controlling literal two-way conflict rendering. */
 struct conflict_options {
@@ -124,13 +126,12 @@ struct conflict_result {
  * Insertions and deletions retain an empty opposite side. The function does
  * not choose a winner and does not claim three-way merge semantics.
  *
- * @param value Comparison to render.
- * @param options Marker labels.
- * @return Conflict-marked bytes and the number of marked regions.
+ * \param value Comparison to render.
+ * \param options Marker labels.
+ * \return Conflict-marked bytes and the number of marked regions.
  */
-LINEDIFF_API conflict_result render_conflicts(const comparison& value,
-                                 const conflict_options& options = {});
+LINEDIFF_API conflict_result render_conflicts(
+    const comparison& value,
+    const conflict_options& options = {});
 
 } // namespace linediff
-
-#endif

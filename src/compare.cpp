@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <liblinediff/compare.h>
@@ -17,11 +17,15 @@ namespace linediff {
 namespace detail {
 
 struct document_access {
-  static bool same_line(const document& lhs, std::size_t lhs_index,
-                        const document& rhs, std::size_t rhs_index) noexcept
+  static bool same_line(
+      const document& lhs,
+      std::size_t lhs_index,
+      const document& rhs,
+      std::size_t rhs_index) noexcept
   {
-    if (lhs_index >= lhs.lines_.size() || rhs_index >= rhs.lines_.size())
+    if (lhs_index >= lhs.lines_.size() || rhs_index >= rhs.lines_.size()) {
       return false;
+    }
 
     const document::line_index& left = lhs.lines_[lhs_index];
     const document::line_index& right = rhs.lines_[rhs_index];
@@ -38,14 +42,19 @@ namespace {
 
 using index_type = std::ptrdiff_t;
 
-bool same_line(const document& lhs, std::size_t lhs_index,
-               const document& rhs, std::size_t rhs_index) noexcept
+bool same_line(
+    const document& lhs,
+    std::size_t lhs_index,
+    const document& rhs,
+    std::size_t rhs_index) noexcept
 {
   return detail::document_access::same_line(lhs, lhs_index, rhs, rhs_index);
 }
 
-bool checked_product_exceeds(std::size_t lhs, std::size_t rhs,
-                             std::size_t limit) noexcept
+bool checked_product_exceeds(
+    std::size_t lhs,
+    std::size_t rhs,
+    std::size_t limit) noexcept
 {
   return rhs != 0U && lhs > limit / rhs;
 }
@@ -67,10 +76,12 @@ void normalize_positions(std::vector<edit>& edits)
   for (edit& value : edits) {
     value.old_index = old_index;
     value.new_index = new_index;
-    if (consumes_old(value.kind))
+    if (consumes_old(value.kind)) {
       ++old_index;
-    if (consumes_new(value.kind))
+    }
+    if (consumes_new(value.kind)) {
       ++new_index;
+    }
   }
 }
 
@@ -89,16 +100,19 @@ std::vector<edit> canonicalize(std::vector<edit> edits)
 
     const std::size_t begin = position;
     while (position < edits.size() &&
-           edits[position].kind != edit_kind::equal)
+           edits[position].kind != edit_kind::equal) {
       ++position;
+    }
 
     for (std::size_t index = begin; index < position; ++index) {
-      if (edits[index].kind == edit_kind::erase)
+      if (edits[index].kind == edit_kind::erase) {
         output.push_back(edits[index]);
+      }
     }
     for (std::size_t index = begin; index < position; ++index) {
-      if (edits[index].kind == edit_kind::insert)
+      if (edits[index].kind == edit_kind::insert) {
         output.push_back(edits[index]);
+      }
     }
   }
 
@@ -106,25 +120,28 @@ std::vector<edit> canonicalize(std::vector<edit> edits)
   return output;
 }
 
-std::vector<edit> compare_middle(const document& old_document,
-                                 const document& new_document,
-                                 std::size_t old_begin,
-                                 std::size_t old_count,
-                                 std::size_t new_begin,
-                                 std::size_t new_count,
-                                 const limits& resource_limits)
+std::vector<edit> compare_middle(
+    const document& old_document,
+    const document& new_document,
+    std::size_t old_begin,
+    std::size_t old_count,
+    std::size_t new_begin,
+    std::size_t new_count,
+    const limits& resource_limits)
 {
   std::vector<edit> result;
   if (old_count == 0U) {
     result.reserve(new_count);
-    for (std::size_t index = 0; index < new_count; ++index)
+    for (std::size_t index = 0; index < new_count; ++index) {
       result.push_back({edit_kind::insert, old_begin, new_begin + index});
+    }
     return result;
   }
   if (new_count == 0U) {
     result.reserve(old_count);
-    for (std::size_t index = 0; index < old_count; ++index)
+    for (std::size_t index = 0; index < old_count; ++index) {
       result.push_back({edit_kind::erase, old_begin + index, new_begin});
+    }
     return result;
   }
 
@@ -132,17 +149,20 @@ std::vector<edit> compare_middle(const document& old_document,
                       std::numeric_limits<index_type>::max()) ||
       new_count > static_cast<std::size_t>(
                       std::numeric_limits<index_type>::max()) ||
-      old_count > std::numeric_limits<std::size_t>::max() - new_count)
+      old_count > std::numeric_limits<std::size_t>::max() - new_count) {
     throw limit_error("line diff input is too large");
+  }
 
   const std::size_t maximum = old_count + new_count;
-  if (maximum > (std::numeric_limits<std::size_t>::max() - 3U) / 2U)
+  if (maximum > (std::numeric_limits<std::size_t>::max() - 3U) / 2U) {
     throw limit_error("line diff frontier is too large");
+  }
 
   const std::size_t width = maximum * 2U + 3U;
-  if (checked_product_exceeds(width, sizeof(index_type),
-                              resource_limits.max_trace_bytes))
+  if (checked_product_exceeds(
+          width, sizeof(index_type), resource_limits.max_trace_bytes)) {
     throw limit_error("line diff frontier exceeds trace limit");
+  }
 
   const std::size_t frontier_bytes = width * sizeof(index_type);
   const index_type offset = static_cast<index_type>(maximum + 1U);
@@ -188,17 +208,22 @@ std::vector<edit> compare_middle(const document& old_document,
       }
     }
 
-    if (found)
+    if (found) {
       break;
+    }
 
-    if (checked_product_exceeds(trace.size() + 2U, frontier_bytes,
-                                resource_limits.max_trace_bytes))
+    if (checked_product_exceeds(
+            trace.size() + 2U,
+            frontier_bytes,
+            resource_limits.max_trace_bytes)) {
       throw limit_error("line diff trace exceeds memory limit");
+    }
     trace.push_back(frontier);
   }
 
-  if (!found)
+  if (!found) {
     throw error("line diff failed to find an edit path");
+  }
 
   index_type x = static_cast<index_type>(old_count);
   index_type y = static_cast<index_type>(new_count);
@@ -264,15 +289,19 @@ std::vector<edit> compare_middle(const document& old_document,
   }
   while (x > 0) {
     --x;
-    reversed.push_back({edit_kind::erase,
-                        old_begin + static_cast<std::size_t>(x),
-                        new_begin});
+    reversed.push_back({
+        edit_kind::erase,
+        old_begin + static_cast<std::size_t>(x),
+        new_begin
+    });
   }
   while (y > 0) {
     --y;
-    reversed.push_back({edit_kind::insert,
-                        old_begin,
-                        new_begin + static_cast<std::size_t>(y)});
+    reversed.push_back({
+        edit_kind::insert,
+        old_begin,
+        new_begin + static_cast<std::size_t>(y)
+    });
   }
 
   std::reverse(reversed.begin(), reversed.end());
@@ -294,10 +323,11 @@ std::vector<change> collect_changes(const std::vector<edit>& edits)
     value.new_begin = edits[position].new_index;
     while (position < edits.size() &&
            edits[position].kind != edit_kind::equal) {
-      if (edits[position].kind == edit_kind::erase)
+      if (edits[position].kind == edit_kind::erase) {
         ++value.old_count;
-      else
+      } else {
         ++value.new_count;
+      }
       ++position;
     }
     result.push_back(value);
@@ -305,21 +335,26 @@ std::vector<change> collect_changes(const std::vector<edit>& edits)
   return result;
 }
 
-void append_line(std::string& output, const document& value,
-                 std::size_t index)
+void append_line(
+    std::string& output,
+    const document& value,
+    std::size_t index)
 {
   const line_view line = value.line(index);
   output.append(line.bytes.data(), line.bytes.size());
-  if (line.terminated)
+  if (line.terminated) {
     output.push_back('\n');
+  }
 }
 
 } // namespace
 
-comparison::comparison(document old_document, document new_document,
-                       std::vector<edit> edits,
-                       std::vector<change> changes,
-                       std::size_t edit_distance)
+comparison::comparison(
+    document old_document,
+    document new_document,
+    std::vector<edit> edits,
+    std::vector<change> changes,
+    std::size_t edit_distance)
     : old_document_(std::move(old_document)),
       new_document_(std::move(new_document)),
       edits_(std::move(edits)),
@@ -358,28 +393,34 @@ bool comparison::identical() const noexcept
   return edit_distance_ == 0U;
 }
 
-comparison compare(document old_document, document new_document,
-                   const limits& resource_limits)
+comparison compare(
+    document old_document,
+    document new_document,
+    const limits& resource_limits)
 {
   std::size_t prefix = 0;
   while (prefix < old_document.line_count() &&
          prefix < new_document.line_count() &&
-         same_line(old_document, prefix, new_document, prefix))
+         same_line(old_document, prefix, new_document, prefix)) {
     ++prefix;
+  }
 
   std::size_t suffix = 0;
   while (suffix < old_document.line_count() - prefix &&
          suffix < new_document.line_count() - prefix &&
-         same_line(old_document,
-                   old_document.line_count() - suffix - 1U,
-                   new_document,
-                   new_document.line_count() - suffix - 1U))
+         same_line(
+             old_document,
+             old_document.line_count() - suffix - 1U,
+             new_document,
+             new_document.line_count() - suffix - 1U)) {
     ++suffix;
+  }
 
   std::vector<edit> edits;
   edits.reserve(old_document.line_count() + new_document.line_count());
-  for (std::size_t index = 0; index < prefix; ++index)
+  for (std::size_t index = 0; index < prefix; ++index) {
     edits.push_back({edit_kind::equal, index, index});
+  }
 
   const std::size_t old_middle =
       old_document.line_count() - prefix - suffix;
@@ -401,21 +442,29 @@ comparison compare(document old_document, document new_document,
   edits = canonicalize(std::move(edits));
   std::size_t distance = 0;
   for (const edit& value : edits) {
-    if (value.kind != edit_kind::equal)
+    if (value.kind != edit_kind::equal) {
       ++distance;
+    }
   }
 
   std::vector<change> changes = collect_changes(edits);
-  return comparison(std::move(old_document), std::move(new_document),
-                    std::move(edits), std::move(changes), distance);
+  return comparison(
+      std::move(old_document),
+      std::move(new_document),
+      std::move(edits),
+      std::move(changes),
+      distance);
 }
 
-comparison compare(std::string old_bytes, std::string new_bytes,
-                   const limits& resource_limits)
+comparison compare(
+    std::string old_bytes,
+    std::string new_bytes,
+    const limits& resource_limits)
 {
-  return compare(document::parse(std::move(old_bytes), resource_limits),
-                 document::parse(std::move(new_bytes), resource_limits),
-                 resource_limits);
+  return compare(
+      document::parse(std::move(old_bytes), resource_limits),
+      document::parse(std::move(new_bytes), resource_limits),
+      resource_limits);
 }
 
 std::string apply(const comparison& value)

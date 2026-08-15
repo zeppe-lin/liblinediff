@@ -1,30 +1,28 @@
-liblinediff
-===========
+# liblinediff
 
 `liblinediff` is a C++17 library for comparing exact byte documents as ordered
 logical lines.
 
 It provides:
 
-* byte-preserving line documents;
-* explicit input, line-count, and trace-memory limits;
-* shortest insertion/deletion scripts computed with Myers;
-* canonical change regions;
-* edit-script replay;
-* semantically classified unified-diff record streaming;
-* timestamp-free plain unified diff rendering; and
-* literal two-way conflict rendering.
+- byte-preserving line documents;
+- explicit input, line-count, and trace-memory limits;
+- shortest insertion/deletion scripts computed with Myers;
+- canonical change regions;
+- edit-script replay;
+- semantically classified unified-diff record streaming;
+- timestamp-free plain unified diff rendering; and
+- literal two-way conflict rendering.
 
 Line identity includes exact bytes and final-newline state.  Carriage returns,
 NUL bytes, invalid UTF-8, and every other byte are compared without decoding or
 normalization.
 
 `liblinediff` compares and renders ordered line state.  It does not classify
-files as text or binary, inspect package data, choose a conflict winner, apply a
-patch, mutate a filesystem, or execute presentation tools.
+files as text or binary, inspect package data, choose a conflict winner, apply
+a patch, mutate a filesystem, or execute presentation tools.
 
-Model
------
+## Model
 
 The public flow is:
 
@@ -63,22 +61,20 @@ Conflict rendering represents every changed region with both sides, including
 an empty side for a pure insertion or deletion.  It does not select a winner or
 claim three-way merge semantics.
 
-Requirements
-------------
+## Requirements
 
 Build-time requirements:
 
-* a C++17 compiler;
-* Meson 1.6.0 or later;
-* Ninja; and
-* pkg-config.
+- a C++17 compiler;
+- Meson 1.6.0 or later;
+- Ninja; and
+- pkg-config.
 
 `patch(1)` is used only by the optional interoperability tests.  `scdoc(1)` is
 optional and is only needed to build the manual page.  Doxygen is optional and
 is only needed to build the generated API reference.
 
-Building
---------
+## Building
 
 Shared library:
 
@@ -120,8 +116,7 @@ meson setup build -Dinterop_tests=enabled
 meson setup build -Dinterop_tests=disabled
 ```
 
-API documentation
------------------
+## API documentation
 
 Public interfaces are documented with Doxygen comments under
 `include/liblinediff`.
@@ -134,8 +129,7 @@ doxygen Doxyfile
 
 The output is written to `build/docs/html`.
 
-Using the library
------------------
+## Using the library
 
 ```cpp
 #include <liblinediff/liblinediff.h>
@@ -171,8 +165,7 @@ pkg-config --cflags --libs liblinediff
 pkg-config --static --libs liblinediff
 ```
 
-Testing
--------
+## Testing
 
 The suite includes exact behavior tests, 40,401 exhaustive small document
 pairs, 20,000 randomized comparisons checked against an independent LCS
@@ -182,22 +175,20 @@ by `patch(1)`.
 
 See `TESTING.md` for the complete test contract.
 
-Layout
-------
+## Layout
 
-* `include/liblinediff/` — public API;
-* `src/` — library implementation;
-* `tests/unit/` — model, algorithm, limits, and renderer examples;
-* `tests/mechanism/` — concrete regular-file ingestion;
-* `tests/property/` — exhaustive and randomized independent oracles;
-* `tests/integration/` — external `patch(1)` interoperability;
-* `tests/header/` — independent installed-header compilation;
-* `tests/contracts/` — ABI, metadata, documentation, CI, and layout contracts;
-* `man/` — manual source; and
-* `.github/workflows/` — shared/static, sanitizer, installed, and docs CI.
+- `include/liblinediff/` — public API;
+- `src/` — library implementation;
+- `tests/unit/` — model, algorithm, limits, and renderer examples;
+- `tests/mechanism/` — concrete regular-file ingestion;
+- `tests/property/` — exhaustive and randomized independent oracles;
+- `tests/integration/` — external `patch(1)` interoperability;
+- `tests/header/` — independent installed-header compilation;
+- `tests/contracts/` — ABI, metadata, documentation, CI, and layout contracts;
+- `man/` — manual source; and
+- `.github/workflows/` — shared/static, sanitizer, installed, and docs CI.
 
-License
--------
+## License
 
 `liblinediff` is licensed under the GNU General Public License version 3 or
 later.  See `COPYING` for the license terms and `COPYRIGHT` for notices.

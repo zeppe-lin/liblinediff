@@ -1,8 +1,7 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef LIBLINEDIFF_EDIT_SCRIPT_H
-#define LIBLINEDIFF_EDIT_SCRIPT_H
+#pragma once
 
 #include <cstddef>
 #include <string>
@@ -74,9 +73,12 @@ public:
   LINEDIFF_API bool identical() const noexcept;
 
 private:
-  comparison(document old_document, document new_document,
-             std::vector<edit> edits, std::vector<change> changes,
-             std::size_t edit_distance);
+  comparison(
+      document old_document,
+      document new_document,
+      std::vector<edit> edits,
+      std::vector<change> changes,
+      std::size_t edit_distance);
 
   document old_document_;
   document new_document_;
@@ -90,11 +92,9 @@ private:
 /**
  * Apply a comparison's edit script to its old document.
  *
- * @param value Comparison to replay.
- * @return Bytes reconstructed from equal old lines and inserted new lines.
+ * \param value Comparison to replay.
+ * \return Bytes reconstructed from equal old lines and inserted new lines.
  */
 LINEDIFF_API std::string apply(const comparison& value);
 
 } // namespace linediff
-
-#endif

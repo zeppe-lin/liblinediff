@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Alexandr Savca
+// SPDX-FileCopyrightText: 2026 Alexandr Savca <alexandr.savca89@gmail.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <liblinediff/render.h>
@@ -26,26 +26,35 @@ bool consumes_new(edit_kind kind) noexcept
   return kind != edit_kind::erase;
 }
 
-void emit_record(unified_sink& sink, unified_record_kind kind,
-                 std::string bytes)
+void emit_record(
+    unified_sink& sink,
+    unified_record_kind kind,
+    std::string bytes)
 {
   sink.write(kind, bytes);
 }
 
-void emit_prefixed_line(unified_sink& sink, unified_record_kind kind,
-                        char prefix, const document& value,
-                        std::size_t index)
+void emit_prefixed_line(
+    unified_sink& sink,
+    unified_record_kind kind,
+    char prefix,
+    const document& value,
+    std::size_t index)
 {
   const line_view line = value.line(index);
   std::string record;
+
   record.reserve(line.bytes.size() + 2U);
   record.push_back(prefix);
   record.append(line.bytes.data(), line.bytes.size());
   record.push_back('\n');
   emit_record(sink, kind, std::move(record));
+
   if (!line.terminated) {
-    emit_record(sink, unified_record_kind::no_newline,
-                "\\ No newline at end of file\n");
+    emit_record(
+        sink,
+        unified_record_kind::no_newline,
+        "\\ No newline at end of file\n");
   }
 }
 
@@ -85,18 +94,21 @@ std::string escape_label(const std::string& value)
 std::string range_text(std::size_t before, std::size_t count)
 {
   const std::size_t start = count == 0U ? before : before + 1U;
-  if (count == 1U)
+  if (count == 1U) {
     return std::to_string(start);
+  }
   return std::to_string(start) + ',' + std::to_string(count);
 }
 
 std::vector<std::pair<std::size_t, std::size_t>> collect_hunks(
-    const std::vector<edit>& edits, std::size_t context)
+    const std::vector<edit>& edits,
+    std::size_t context)
 {
   std::vector<std::pair<std::size_t, std::size_t>> hunks;
   for (std::size_t index = 0; index < edits.size(); ++index) {
-    if (edits[index].kind == edit_kind::equal)
+    if (edits[index].kind == edit_kind::equal) {
       continue;
+    }
 
     const std::size_t begin = index > context ? index - context : 0U;
     const std::size_t remaining = edits.size() - index - 1U;
@@ -112,30 +124,37 @@ std::vector<std::pair<std::size_t, std::size_t>> collect_hunks(
   return hunks;
 }
 
-void append_line_bytes(std::string& output, const document& value,
-                       std::size_t index)
+void append_line_bytes(
+    std::string& output,
+    const document& value,
+    std::size_t index)
 {
   const line_view line = value.line(index);
   output.append(line.bytes.data(), line.bytes.size());
-  if (line.terminated)
+  if (line.terminated) {
     output.push_back('\n');
+  }
 }
 
 void append_marker(std::string& output, const std::string& marker)
 {
-  if (!output.empty() && output.back() != '\n')
+  if (!output.empty() && output.back() != '\n') {
     output.push_back('\n');
+  }
   output.append(marker);
   output.push_back('\n');
 }
 
 } // namespace
 
-void write_unified(const comparison& value, unified_sink& sink,
-                   const unified_options& options)
+void write_unified(
+    const comparison& value,
+    unified_sink& sink,
+    const unified_options& options)
 {
-  if (value.identical())
+  if (value.identical()) {
     return;
+  }
 
   const std::vector<edit>& edits = value.edits();
   const auto hunks = collect_hunks(edits, options.context);
@@ -149,10 +168,15 @@ void write_unified(const comparison& value, unified_sink& sink,
         (consumes_new(edits[index].kind) ? 1U : 0U);
   }
 
-  emit_record(sink, unified_record_kind::old_header,
-              "--- " + escape_label(options.old_label) + "\n");
-  emit_record(sink, unified_record_kind::new_header,
-              "+++ " + escape_label(options.new_label) + "\n");
+  emit_record(
+    sink,
+    unified_record_kind::old_header,
+    "--- " + escape_label(options.old_label) + "\n");
+
+  emit_record(
+    sink,
+    unified_record_kind::new_header,
+    "+++ " + escape_label(options.new_label) + "\n");
 
   for (const auto& hunk : hunks) {
     const std::size_t begin = hunk.first;
@@ -165,23 +189,38 @@ void write_unified(const comparison& value, unified_sink& sink,
     header.append(" +");
     header.append(range_text(new_before[begin], new_count));
     header.append(" @@\n");
-    emit_record(sink, unified_record_kind::hunk_header,
-                std::move(header));
+
+    emit_record(
+        sink,
+        unified_record_kind::hunk_header,
+        std::move(header));
 
     for (std::size_t index = begin; index < end; ++index) {
       const edit& item = edits[index];
       switch (item.kind) {
       case edit_kind::equal:
-        emit_prefixed_line(sink, unified_record_kind::context, ' ',
-                           value.old_document(), item.old_index);
+        emit_prefixed_line(
+            sink,
+            unified_record_kind::context,
+            ' ',
+            value.old_document(),
+            item.old_index);
         break;
       case edit_kind::erase:
-        emit_prefixed_line(sink, unified_record_kind::deletion, '-',
-                           value.old_document(), item.old_index);
+        emit_prefixed_line(
+            sink,
+            unified_record_kind::deletion,
+            '-',
+            value.old_document(),
+            item.old_index);
         break;
       case edit_kind::insert:
-        emit_prefixed_line(sink, unified_record_kind::insertion, '+',
-                           value.new_document(), item.new_index);
+        emit_prefixed_line(
+            sink,
+            unified_record_kind::insertion,
+            '+',
+            value.new_document(),
+            item.new_index);
         break;
       }
     }
@@ -208,8 +247,9 @@ private:
 
 } // namespace
 
-std::string render_unified(const comparison& value,
-                           const unified_options& options)
+std::string render_unified(
+    const comparison& value,
+    const unified_options& options)
 {
   string_unified_sink sink;
   write_unified(value, sink, options);
@@ -217,36 +257,44 @@ std::string render_unified(const comparison& value,
 }
 
 
-conflict_result render_conflicts(const comparison& value,
-                                 const conflict_options& options)
+conflict_result render_conflicts(
+    const comparison& value,
+    const conflict_options& options)
 {
   conflict_result result;
   std::size_t position = 0;
   while (position < value.edits().size()) {
     if (value.edits()[position].kind == edit_kind::equal) {
-      append_line_bytes(result.text, value.old_document(),
-                        value.edits()[position].old_index);
+      append_line_bytes(
+          result.text,
+          value.old_document(),
+          value.edits()[position].old_index);
       ++position;
       continue;
     }
 
     const std::size_t begin = position;
     while (position < value.edits().size() &&
-           value.edits()[position].kind != edit_kind::equal)
+           value.edits()[position].kind != edit_kind::equal) {
       ++position;
+    }
 
     append_marker(result.text, "<<<<<<< " + escape_label(options.old_label));
     for (std::size_t index = begin; index < position; ++index) {
       if (value.edits()[index].kind == edit_kind::erase) {
-        append_line_bytes(result.text, value.old_document(),
-                          value.edits()[index].old_index);
+        append_line_bytes(
+            result.text,
+            value.old_document(),
+            value.edits()[index].old_index);
       }
     }
     append_marker(result.text, "=======");
     for (std::size_t index = begin; index < position; ++index) {
       if (value.edits()[index].kind == edit_kind::insert) {
-        append_line_bytes(result.text, value.new_document(),
-                          value.edits()[index].new_index);
+        append_line_bytes(
+            result.text,
+            value.new_document(),
+            value.edits()[index].new_index);
       }
     }
     append_marker(result.text, ">>>>>>> " + escape_label(options.new_label));
