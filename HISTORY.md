@@ -1,5 +1,11 @@
 # liblinediff history
 
+## 0.2.2 (unreleased)
+
+- Modernized headers, docs, and COPYRIGHT metadata.
+- Refactored header tests to use a single template with Meson
+  `configure_file()`.
+
 ## 0.2.1
 
 - Saturate unified-diff context at document bounds instead of allowing `size_t`
