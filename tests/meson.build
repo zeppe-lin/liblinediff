@@ -108,9 +108,15 @@ foreach header : [
   'render',
   'liblinediff',
 ]
+  test_src = configure_file(
+    input: 'header/header_test.cpp.in',
+    output: 'header_' + header + '_test.cpp',
+    configuration: { 'HEADER': header },
+  )
+
   header_test = executable(
     'header-' + header + '-test',
-    'header/header_' + header + '_test.cpp',
+    test_src,
     dependencies: liblinediff_dep,
     install: false,
   )
